@@ -1,0 +1,6 @@
+index.backup*.html
+models/
+tex/
+supabase/
+supabase.sql
+serve.js
