@@ -141,7 +141,7 @@ body.touch #cbox{bottom:auto;top:34vh;width:min(250px,60vw)}
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="net.js"></script>
-<script src="city.js"></script><script src="tex.js"></script><script src="models.js"></script>
+<script src="city.js"></script><script src="i18n-en.js"></script><script src="i18n.js"></script><script src="tex.js"></script><script src="models.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -160,7 +160,7 @@ if(!window.THREE||!window.CITY){$('netS').textContent="3D grafika yuklanmadi. In
 const cv=$('c'),mini=$('mini'),mx=mini.getContext('2d');
 const BS=64,RW=14,NB=9,WS=NB*BS+RW,O=k=>k*BS+RW,RC=k=>k*BS+RW/2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
-const fmt=n=>Math.round(n).toLocaleString('ru-RU')+" so'm",dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const fmt=n=>{const d=n/1000,a=Math.abs(d);return(d<0?'-$':'$')+(a<100&&a%1?a.toFixed(2):Math.round(a).toLocaleString('en-US'))},dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 let seed=11;const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function sh(h,f){const n=parseInt(h.slice(1),16),m=f<0?0:255,k=Math.abs(f),c=v=>Math.round(v+(m-v)*k);return'#'+[c(n>>16),c(n>>8&255),c(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('')}
 const touch='ontouchstart' in window||navigator.maxTouchPoints>0;if(touch)document.body.classList.add('touch');
@@ -181,7 +181,7 @@ const TY={
  uy:{n:'Uy',c:'#b08968',d:"O'z uyingizda bepul dam olib, energiyani to'liq tiklaysiz. Uy boyligingizga qo'shiladi."},
  bosh:{n:"Bo'sh yer",c:'#8a9a6a',buy:3e6,d:"Yerni sotib oling va unda o'zingiz xohlagan biznesni quring."}
 };
-const ROLES=[['taksi','Taksi haydovchisi',"Yo'lovchi tashib pul topasiz"],['kuryer','Kuryer',"Posilka yetkazasiz, komissiya yo'q"],['politsiya','Politsiyachi',"Qoidabuzarlarni to'xtatib jarima yozasiz, ulushini olasiz"],['tadbirkor','Tadbirkor',"Boshida 3 mln kapital, lekin 2 mln bank qarzi bilan"],['erkin','Oddiy fuqaro',"Erkin yurasiz, xohlagan ishni qilasiz"]];
+const ROLES=[['taksi','Taksi haydovchisi',"Yo'lovchi tashib pul topasiz"],['kuryer','Kuryer',"Posilka yetkazasiz, komissiya yo'q"],['politsiya','Politsiyachi',"Qoidabuzarlarni to'xtatib jarima yozasiz, ulushini olasiz"],['tadbirkor','Tadbirkor',"Boshida $3,000 kapital, lekin $2,000 bank qarzi bilan"],['erkin','Oddiy fuqaro',"Erkin yurasiz, xohlagan ishni qilasiz"]];
 const BUILD=['novvoy','dokon','dorixona','kafe','servis','yoqilgi','park'];
 const CARS={
  start:{n:'Lumo Mini',sh:'hatch',spd:38.9,acc:11,fare:1,price:0,col:'#4fc3f7',L:3.7,W:1.6,tank:35},
@@ -399,7 +399,7 @@ function personModel(c){const g=new THREE.Group(),pm=mat('sh'+c,()=>std(c)),dk=m
  part(.32,.72,.52,pm,0,1.22,0,g);const h=new THREE.Mesh(geo('head',()=>new THREE.SphereGeometry(.19,12,10)),sk);h.position.y=1.8;h.castShadow=true;g.add(h);
  const hr=new THREE.Mesh(geo('hair',()=>new THREE.SphereGeometry(.205,12,8,0,Math.PI*2,0,Math.PI/2)),mat('hairm',()=>std('#2b1d14')));hr.position.y=1.82;g.add(hr);glbPerson(g,c);return g}
 function animP(g,ph,mv,wave){const u=g.userData,X=u.mx;if(X){const t=mv>.05?ph/(Math.PI*2)*X.d:0;X.a.time=(t%X.d+X.d)%X.d;X.mx.update(0)}const s=Math.sin(ph)*.75*mv;u.lL.rotation.z=s;u.lR.rotation.z=-s;u.aL.rotation.z=-s*.8;u.aR.rotation.z=wave?0:s*.8;u.aR.rotation.x=wave?-2.7+Math.sin(ph*2)*.35:0}
-function label(lines,bg='rgba(12,14,20,.85)',fg='#ffffff',w=8){const c=document.createElement('canvas'),two=lines[1]!=null;c.width=512;c.height=two?150:92;const g=c.getContext('2d');
+function label(lines,...a){return label0((lines||[]).map(t=>t==null?t:tr(String(t))),...a)}function label0(lines,bg='rgba(12,14,20,.85)',fg='#ffffff',w=8){const c=document.createElement('canvas'),two=lines[1]!=null;c.width=512;c.height=two?150:92;const g=c.getContext('2d');
  g.fillStyle=bg;g.beginPath();g.roundRect(4,4,504,c.height-8,30);g.fill();g.textAlign='center';g.fillStyle=fg;g.font='700 46px Rubik,sans-serif';g.fillText(lines[0],256,60);
  if(two){g.font='500 34px Rubik,sans-serif';g.globalAlpha=.8;g.fillText(lines[1],256,116)}
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));s.scale.set(w,w*c.height/512,1);return s}
@@ -612,7 +612,7 @@ function menuShop(type,name){const eat=type==='kafe';show((eat?'☕ ':'💊 ')+n
 let hitCd=0;function crashHp(sp){if(sp<9||performance.now()<hitCd)return;hitCd=performance.now()+1500;hurt(sp>=30?5:sp>=18?2:1,'Avariya');const h=Math.ceil(me.hp/34);me.hp=Math.max(0,(h-1)*34);dn++;dent();toast(me.hp>0?`Mashina urildi: ${'❤'.repeat(Math.ceil(me.hp/34))} qoldi`:'Mashina pachoq. Tuzatish: «Ta\'mir» tugmasi','r')}
 let hurtCd=0;function hurt(p,why){if(jailT>0||performance.now()<hurtCd)return;hurtCd=performance.now()+800;me.life=Math.max(0,(me.life??100)-p);shake=Math.max(shake,.3);if(me.life>0)return toast(`${why}: jon −${p}% (${Math.round(me.life)}%)`,'r');
  const h=POI.filter(q=>q.c==='shifoxona').sort((a,b)=>dist(a,F.on?F:P)-dist(b,F.on?F:P))[0],w=walkPt(h||P,0,40);payOut(50000);pend=[];wanted=0;if(chase)endChase();me.life=100;
- if(!F.on){F.on=true;pMan.visible=true}F.x=w.x;F.z=w.z;F.mv=0;toast(`Hushingizni yo'qotdingiz. ${h?h.n:'Shifoxona'}da davolandingiz: −50 000 so'm`,'r')}
+ if(!F.on){F.on=true;pMan.visible=true}F.x=w.x;F.z=w.z;F.mv=0;toast(`Hushingizni yo'qotdingiz. ${h?h.n:'Shifoxona'}da davolandingiz: −${fmt(5e4)}`,'r')}
 function useEff(ef){if(ef.jn)me.life=Math.min(100,(me.life??100)+ef.jn);if(ef.en)me.en=Math.min(100,me.en+ef.en);if(ef.fuel)me.fuel=Math.min(car().tank,me.fuel+ef.fuel);if(ef.hp)me.hp=Math.min(100,me.hp+ef.hp)}
 function openBag(){me.inv=me.inv||{};const ks=Object.keys(me.inv).filter(k=>me.inv[k]>0&&ITEMS[k]),nearCar=!F.on||dist(F,P)<6;
  show('🎒 Sumka',(ks.length?ks.map(k=>{const[n,,ef]=ITEMS[k],needCar=ef.fuel||ef.hp;return`<div class="li"><div><div class="t">${n} × ${me.inv[k]}</div><div class="s">${ef.en?'Energiya +'+ef.en+'%':ef.fuel?'Benzin +'+ef.fuel+' L':'Mashina +'+ef.hp+'%'}${needCar&&!nearCar?' · mashina yonida ishlatiladi':''}</div></div><button class="btn g" data-a="use:${k}" ${needCar&&!nearCar?'disabled':''}>Ishlatish</button></div>`}).join(''):'<p class="mut">Sumka bo\'sh. Do\'kon, novvoyxona yoki dorixonaga kirib xarid qiling.</p>')+`<p class="mut">Ko'ylak: <span class="dot" style="background:${esc(me.sc||'#2f6fd6')}"></span> — kiyim do'konlarida almashtirasiz.</p>`,'#bag')}
@@ -644,7 +644,7 @@ document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==cv)re
  const dx=clamp(e.movementX||0,-80,80),dy=clamp(e.movementY||0,-80,80);if(F.on)fYaw+=dx*.0032;else uYaw+=dx*.0032;pitch=clamp(pitch+dy*.0024,.02,1.25);lastDrag=performance.now()});
 cv.addEventListener('wheel',e=>{cdist=clamp(cdist*(e.deltaY>0?1.12:.89),4,22);e.preventDefault()},{passive:false});
 for(const b of document.querySelectorAll('#tb button')){const t=b.dataset.t;b.addEventListener('pointerdown',e=>{e.preventDefault();if(t==='h')keys.h=1;else view=view?0:1});const off=()=>{if(t==='h')keys.h=0};b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)}
-function setJob(j){me.job=j;duty=false;ride=null;dlv=null;if(bad){bad.sp=bad.sp0;bad=null}siren(false);if(j==='tadbirkor'&&!me.capital){me.capital=1;me.money+=3e6;me.loan=(me.loan||0)+2e6;toast("Boshlang'ich kapital: +3 000 000 so'm (2 mln bank qarzi)",'g')}}
+function setJob(j){me.job=j;duty=false;ride=null;dlv=null;if(bad){bad.sp=bad.sp0;bad=null}siren(false);if(j==='tadbirkor'&&!me.capital){me.capital=1;me.money+=3e6;me.loan=(me.loan||0)+2e6;toast(`Boshlang'ich kapital: +${fmt(3e6)} (${fmt(2e6)} bank qarzi)`,'g')}}
 function renderRoles(){$('roles').innerHTML=ROLES.map(([k,n,d])=>`<button class="role ${me.job===k?'on':''}" data-r="${k}"><b>${n}</b>${d}</button>`).join('')}
 $('roles').onclick=e=>{const b=e.target.closest('[data-r]');if(b){me.job=b.dataset.r;renderRoles()}};renderRoles();
 $('go').onclick=async()=>{if(touch){const d=document.documentElement;try{await(d.requestFullscreen||d.webkitRequestFullscreen).call(d);await screen.orientation.lock('landscape')}catch(e){}}if(window.NET&&!await NET.gate())return;play()};function play(){if(!online)localStorage.setItem('ys-mode','off');$('lout').hidden=!online;setJob(me.job);$('start').hidden=true;playing=true;accrue();tone(523,.1);setTimeout(()=>tone(784,.15),90);engine()};
@@ -867,7 +867,7 @@ function hud(np,nd,tg){const C=car(),h=hour(),sp=F.on?0:Math.hypot(P.vx,P.vz)*3.
  if(F.on&&!INT)s+=`<br>Siz piyodasiz. ${dist(F,P)<4.5?'F — mashinaga o\'tirish':"Mashinangiz xaritada sariq nuqta bilan ko'rsatilgan"}`;
  if(me.en<15)s+='<br>Energiya kam: kafe, novvoyxona yoki uyingizga boring';else if(me.fuel<6&&me.fuel>0)s+="<br>Benzin kam: yoqilg'i shoxobchasiga boring";
  if($('misT').innerHTML!==s)$('misT').innerHTML=s;
- $('duty').hidden=!!INT||!cop()||F.on;$('duty').textContent=duty?'Ishni tugatish':'Ishni boshlash';$('tow').hidden=INT?true:F.on?dist(F,P)<120:!(me.fuel<=0||me.hp<100);$('tow').textContent=F.on?'Mashinani chaqirish · 20 000':me.fuel<=0?'Evakuator':`Ta'mir · ${fmt(fixCost())}`;
+ $('duty').hidden=!!INT||!cop()||F.on;$('duty').textContent=duty?'Ishni tugatish':'Ishni boshlash';$('tow').hidden=INT?true:F.on?dist(F,P)<120:!(me.fuel<=0||me.hp<100);$('tow').textContent=F.on?'Mashinani chaqirish · '+fmt(2e4):me.fuel<=0?'Evakuator':`Ta'mir · ${fmt(fixCost())}`;
  const sh_=$('aShop');sh_.hidden=!(INT?INT.near:nearLot||nearShop||nearMetro>=0)||blocked();if(INT){if(INT.near)sh_.textContent=(touch?'':'E — ')+INT.near.t}else if(nearLot)sh_.textContent=(touch?'':'E — ')+TY[lt(nearLot)].n;else if(nearShop)sh_.textContent=(touch?'':'E — ')+'Kirish: '+nearShop.n.slice(0,26);else if(nearMetro>=0)sh_.textContent=(touch?'':'E — ')+'Metro: '+MS[nearMetro].n;
  const ac=$('aCar');const nearOwn=F.on&&(dist(F,P)<4.5||parked&&dist(F,parked)<4.5);ac.hidden=blocked()||(F.on?!nearOwn&&!jackN:Math.hypot(P.vx,P.vz)>2);ac.textContent=(touch?'':'F — ')+(F.on?nearOwn?"Mashinaga o'tirish":'Mashinani olib qochish':'Mashinadan tushish');$('aBelt').hidden=blocked()||F.on||!!me.belt;$('aHit').hidden=blocked()||!F.on||!!INT||!hitW;
  const nv=$('nav');if(routePts&&routePts.length>2&&tg){let tot=0;for(let i=0;i<routePts.length-1;i++)tot+=dist(routePts[i],routePts[i+1]);
@@ -876,7 +876,7 @@ function hud(np,nd,tg){const C=car(),h=hour(),sp=F.on?0:Math.hypot(P.vx,P.vz)*3.
   nv.hidden=false;$('navI').textContent=tot<15?'◎':ic;$('navT').innerHTML=tot<15?'<b>Yetib keldingiz</b>':`<b>${m2(dist(routePts[0],b))} dan keyin ${tx.toLowerCase()}</b>Manzilgacha ${m2(tot)}`}else nv.hidden=true;
  const n=peers.filter(p=>!p.isMe).length;$('net').textContent=online?`Onlayn · ${n} ta o'yinchi shaharda`:'Oflayn rejim'}
 $('duty').onclick=()=>{duty=!duty;if(!duty&&bad){bad.sp=bad.sp0;bad=null;holdT=0;siren(false)}badT=2;toast(duty?'Navbatchilik boshlandi: ratsiya chaqiruvlari keladi':'Ish tugadi. Erkin yurasiz','p')};
-$('tow').onclick=()=>{if(F.on){const rp=roadPt(F);payOut(20000);P.x=rp.x;P.z=rp.z;P.vx=P.vz=0;const q=nearEdge(rp);if(q)P.a=epos(q.e,q.s,1,0).a;toast('Mashinangiz yoningizga keltirildi: −20 000 so\'m','p');return}const fuel=me.fuel<=0,t=nearest(fuel?'yoqilgi':'servis'),cost=fuel?30000:fixCost();payOut(cost);const rp=roadPt(t);P.x=rp.x;P.z=rp.z;P.vx=P.vz=0;P.a=0;if(fuel)me.fuel=3;else{me.hp=100;dn=0;pKind=''}toast(fuel?`Evakuator: −${fmt(cost)}`:`Mashina servisda tuzatildi: −${fmt(cost)}`,fuel?'r':'g')};
+$('tow').onclick=()=>{if(F.on){const rp=roadPt(F);payOut(20000);P.x=rp.x;P.z=rp.z;P.vx=P.vz=0;const q=nearEdge(rp);if(q)P.a=epos(q.e,q.s,1,0).a;toast('Mashinangiz yoningizga keltirildi: −'+fmt(2e4),'p');return}const fuel=me.fuel<=0,t=nearest(fuel?'yoqilgi':'servis'),cost=fuel?30000:fixCost();payOut(cost);const rp=roadPt(t);P.x=rp.x;P.z=rp.z;P.vx=P.vz=0;P.a=0;if(fuel)me.fuel=3;else{me.hp=100;dn=0;pKind=''}toast(fuel?`Evakuator: −${fmt(cost)}`:`Mashina servisda tuzatildi: −${fmt(cost)}`,fuel?'r':'g')};
 
 // ================= OYNALAR =================
 function closeMod(){if(cur==='#fine'&&pend.length){wanted=Math.max(wanted,2);stopT=0;toast("Jarimani to'lamadingiz. Qidiruv darajasi oshdi",'r')}$('mod').hidden=true;cur=null}
@@ -896,7 +896,7 @@ function openLot(id,refresh){if(refresh&&cur!==id)return;const l=LOTS.find(l=>l.
  let h=`<p class="mut">${esc(ty.d)}</p>`;const goB=near?'':`<button class="btn b" data-a="gps">Navigatorda yo'l</button>`;
  if(t==='bank'){accrue();const lim=Math.max(0,Math.round(2e6+nw()*.3-(me.loan||0)));
   h+=`<div class="kv"><div><span>Omonat</span><b>${fmt(me.dep||0)}</b></div><div><span>Qarz</span><b>${fmt(me.loan||0)}</b></div><div><span>Qarz limiti</span><b>${fmt(lim)}</b></div></div>
-  ${near?`<input id="bamt" type="number" min="1000" step="1000" placeholder="Summa (so'm)"><div class="seg"><button class="btn g" data-a="bk:dep">Omonatga qo'yish</button><button class="btn" data-a="bk:wd">Omonatdan olish</button><button class="btn y" data-a="bk:loan">Qarz olish</button><button class="btn r" data-a="bk:pay">Qarzni to'lash</button></div>`:'<p class="mut">Bank xizmatlari uchun bankka boring.</p>'}<div class="seg">${goB}</div>`;return show(ty.n,h,id)}
+  ${near?`<input id="bamt" type="number" min="1" step="1" placeholder="Summa ($)"><div class="seg"><button class="btn g" data-a="bk:dep">Omonatga qo'yish</button><button class="btn" data-a="bk:wd">Omonatdan olish</button><button class="btn y" data-a="bk:loan">Qarz olish</button><button class="btn r" data-a="bk:pay">Qarzni to'lash</button></div>`:'<p class="mut">Bank xizmatlari uchun bankka boring.</p>'}<div class="seg">${goB}</div>`;return show(ty.n,h,id)}
  if(t==='politsiya'){h+=`<div class="big">${fmt(me.fines||0)}</div><p class="mut">Kamera va inspektorlar yozgan to'lanmagan jarimalar.</p><div class="seg">${near?`<button class="btn y" data-a="payf" ${!(me.fines>0)||me.money<me.fines?'disabled':''}>Jarimani to'lash</button>`:goB}</div>`;return show(ty.n,h,id)}
  if(l.br)h+=`<p class="mut">Shahar shoxobchasi.</p>`;else if(!own(b)){const pr=l.t==='bosh'?TY.bosh.buy:lbuy(l);h+=`<div class="big">${fmt(pr)}</div><p class="mut">Hozircha egasi yo'q.${near?'':' Sotib olish uchun shu joyga boring.'}</p><div class="seg"><button class="btn y" data-a="claim" ${me.money<pr||!near?'disabled':''}>${t==='uy'?'Uyni':t==='bosh'?'Yerni':'Biznesni'} sotib olish</button>${goB}</div>`}
  else if(mine){
@@ -907,7 +907,7 @@ function openLot(id,refresh){if(refresh&&cur!==id)return;const l=LOTS.find(l=>l.
  else h+=`<p>Egasi: <b>${esc(nm(b.owner))}</b>.${ty.pr?" Bu yerdan xarid qilsangiz, pul shu o'yinchiga tushadi.":''}</p>`;
  if(ty.pr&&own(b)!=null||ty.pr&&!own(b)){const unit=mine?ty.co:own(b)?ty.pr*(b.m||1):ty.pr;h+=`<h3>Xarid</h3><div class="li"><div><div class="t">${esc(ty.p)}</div><div class="s">${fmt(unit)}${ty.ef.fuel?' / L':ty.ef.hp?' / 1%':''}${own(b)?' · omborda '+(b.stock||0):''}${mine?' · tannarxda':''}</div></div><button class="btn y" data-a="prod" ${near?'':'disabled'}>${ty.ef.fuel?"Bakni to'ldirish":ty.ef.hp?"To'liq ta'mirlash":'Sotib olish'}</button>${near&&!mine&&(ty.ef.fuel||ty.ef.hp)?`<button class="btn r" data-a="prodfree">To'lamasdan</button>`:''}</div>${near?'':'<p class="mut">Xarid qilish uchun shu joyga boring.</p>'}`}
  if(t==='park'&&own(b)&&!mine)h+=me.park===id?`<button class="btn r" data-a="leave">Parkdan chiqish</button>`:`<div class="seg"><button class="btn y" data-a="join">Parkka a'zo bo'lish · ${(10*(b.m||1)).toFixed(1).replace('.0','')}%</button></div>`;
- if(t==='servis'&&near){const tn=(me.tune||{})[me.car]||{},e=tn.e||0,ep=Math.max(3e5,Math.round(CARS[me.car].price*.15*(e+1)/1e4)*1e4);h+=`<h3>🔧 Tuning · ${CARS[me.car].n}</h3>`+(stolenK?'<p class="mut">Begona mashinani tuning qilib bo\'lmaydi.</p>':`<div class="li"><div><div class="t">Dvigatel ${e}/3</div><div class="s">+10 km/soat tezlik va tezroq tezlanish</div></div><button class="btn y" data-a="tune:e" ${e>=3||me.money<ep?'disabled':''}>${e>=3?'Maksimal':fmt(ep)}</button></div><div class="li"><div><div class="t">Rang · 300 000 so'm</div><div class="seg">${TCOL.map(c=>`<button class="btn" data-a="tune:c:${c}" style="background:${c};min-width:34px" ${me.money<3e5?'disabled':''}></button>`).join('')}</div></div></div>`)}
+ if(t==='servis'&&near){const tn=(me.tune||{})[me.car]||{},e=tn.e||0,ep=Math.max(3e5,Math.round(CARS[me.car].price*.15*(e+1)/1e4)*1e4);h+=`<h3>🔧 Tuning · ${CARS[me.car].n}</h3>`+(stolenK?'<p class="mut">Begona mashinani tuning qilib bo\'lmaydi.</p>':`<div class="li"><div><div class="t">Dvigatel ${e}/3</div><div class="s">+10 km/soat tezlik va tezroq tezlanish</div></div><button class="btn y" data-a="tune:e" ${e>=3||me.money<ep?'disabled':''}>${e>=3?'Maksimal':fmt(ep)}</button></div><div class="li"><div><div class="t">Rang · ${fmt(3e5)}</div><div class="seg">${TCOL.map(c=>`<button class="btn" data-a="tune:c:${c}" style="background:${c};min-width:34px" ${me.money<3e5?'disabled':''}></button>`).join('')}</div></div></div>`)}
  if(t==='salon')h+=`<h3>Mashinalar</h3>`+Object.entries(CARS).filter(([k])=>k!=='start').map(([k,c])=>{const{p}=carPrice(k),has=me.cars.includes(k);return`<div class="li"><div><div class="t"><span class="dot" style="background:${c.col}"></span>${c.n}</div><div class="s">Tezlik ${Math.round(c.spd*3.6)} km/soat · tarif ×${c.fare} · bak ${c.tank} L</div></div><button class="btn ${has?'':'y'}" data-a="car:${k}" ${has||!near||me.money<p?'disabled':''}>${has?'Sizda bor':fmt(p)}</button></div>`}).join('');
  if(!near&&own(b))h+=`<div class="seg">${goB}</div>`;
  show(ty.n,h,id)}
@@ -918,7 +918,7 @@ $('mb').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a|
  if(v.startsWith('metro:')){const m=MS[+v.slice(6)],q=m.en[0];if(me.money<MFARE)return;me.money-=MFARE;if(!F.on){F.on=true;pMan.visible=true}F.x=q.x+2;F.z=q.z+2;if(footSolid(F.x,F.z)){const w=walkPt(q,0,40);F.x=w.x;F.z=w.z}F.mv=0;$('mod').hidden=true;cur=null;tone(520,.12);toast(`Metro: ${m.n} bekatiga yetib keldingiz (−${fmt(MFARE)})`,'g');return}
  if(v==='bail'){if(me.money<bail)return;me.money-=bail;jailT=0;$('mod').hidden=true;cur=null;toast(`Garov to'landi: −${fmt(bail)}. Ozodsiz`,'g');savePlayer(true);return}
  if(v==='payfine'){const tot=pend.reduce((s,p)=>s+p.a,0);payOut(tot);pend=[];wanted=0;endChase();$('mod').hidden=true;cur=null;toast(`Jarima to'landi: −${fmt(tot)}. Yo'lingiz ochiq`,'p');savePlayer(true);return}
- if(v==='claim')return claim(l);if(v==='prod')return buyProd(l);if(v.startsWith('tune:')){me.tune=me.tune||{};const tn=me.tune[me.car]=me.tune[me.car]||{},[,w,c]=v.split(':');if(w==='e'){const ep=Math.max(3e5,Math.round(CARS[me.car].price*.15*((tn.e||0)+1)/1e4)*1e4);if((tn.e||0)>=3||me.money<ep)return;me.money-=ep;tn.e=(tn.e||0)+1;toast(`Dvigatel tuning: ${tn.e}/3 · −${fmt(ep)}`,'g')}else{if(me.money<3e5)return;me.money-=3e5;tn.c=c;toast("Mashina yangi rangga bo'yaldi · −300 000 so'm",'g')}pKind='';coin();savePlayer(true);return openLot(l.id,true)}
+ if(v==='claim')return claim(l);if(v==='prod')return buyProd(l);if(v.startsWith('tune:')){me.tune=me.tune||{};const tn=me.tune[me.car]=me.tune[me.car]||{},[,w,c]=v.split(':');if(w==='e'){const ep=Math.max(3e5,Math.round(CARS[me.car].price*.15*((tn.e||0)+1)/1e4)*1e4);if((tn.e||0)>=3||me.money<ep)return;me.money-=ep;tn.e=(tn.e||0)+1;toast(`Dvigatel tuning: ${tn.e}/3 · −${fmt(ep)}`,'g')}else{if(me.money<3e5)return;me.money-=3e5;tn.c=c;toast("Mashina yangi rangga bo'yaldi · −"+fmt(3e5),'g')}pKind='';coin();savePlayer(true);return openLot(l.id,true)}
  if(v==='prodfree'){const fu=ty.ef.fuel,q=fu?Math.ceil(car().tank-me.fuel):Math.ceil(100-me.hp);if(q<=0)return toast("Hozir bunga ehtiyoj yo'q");if(fu)me.fuel=car().tank;else{me.hp=100;dn=0;pKind=''}closeMod();return steal(fu?"Benzin quyib to'lamasdan ketish":"Ta'mirlatib to'lamasdan ketish",q*ty.pr)}if(v.startsWith('car:'))return buyCar(v.slice(4));
  if(v==='gps'){way={x:l.x,z:l.z};navT=0;closeMod();return toast("Navigator yo'lni ko'rsatyapti")}
  if(v.startsWith('go:')){const q=LOTS.find(q=>q.id===v.slice(3));way={x:q.x,z:q.z};navT=0;closeMod();return toast("Navigator yo'lni ko'rsatyapti")}
@@ -927,7 +927,7 @@ $('mb').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a|
  if(v==='collectall'){let s=0;for(const q of LOTS){const d=docs[q.id];if(d&&d.owner===myId&&d.till>0){s+=d.till;upd(q.id,{till:0})}}me.money+=s;coin();toast(`Kassalardan +${fmt(s)}`,'g');savePlayer(true);return openPanel('biz')}
  if(v.startsWith('pick:')){parkF();me.car=v.slice(5);loadF(me.car);savePlayer(true);return openPanel('gar')}
  if(v.startsWith('gift:'))return giftForm(v.slice(5));
- if(v.startsWith('bk:')){const amt=Math.floor(+($('bamt')||{}).value||0),k=v.slice(3);accrue();if(!(amt>0))return toast('Summani kiriting','r');
+ if(v.startsWith('bk:')){const amt=Math.floor((+($('bamt')||{}).value||0)*1000),k=v.slice(3);accrue();if(!(amt>0))return toast('Summani kiriting','r');
   if(k==='dep'){if(amt>me.money)return toast('Pul yetmaydi','r');me.money-=amt;me.dep+=amt}
   if(k==='wd'){if(amt>me.dep)return toast("Omonatda buncha pul yo'q",'r');me.dep-=amt;me.money+=amt}
   if(k==='loan'){const lim=Math.min(2e6+nw()*.3,LMAX)-(me.loan||0);if(amt>lim)return toast('Limitdan oshdi','r');me.loan=(me.loan||0)+amt;me.money+=amt}
@@ -946,8 +946,8 @@ $('mb').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a|
  else if(v==='ad'){const c=Math.round(Math.max(5e4,ty.buy*.02));if(me.money<c)return;me.money-=c;upd(l.id,{adUntil:Date.now()+6e5});toast('Reklama boshlandi')}
  else if(v==='sell'){const c=lotVal(l,b)*.6+(b.till||0);me.money+=c;setBiz(l.id,{owner:null,t:null,lvl:1,m:1,stock:0,till:0,sales:0,simAt:0,adUntil:0,earned:0,mgr:false});toast(`Sotildi: +${fmt(c)}`);savePlayer(true)}
  openLot(l.id,true)});
-function giftForm(to){$('mb').innerHTML=`<p>${esc(nm(to))} ga pul yuborish. Sizda ${fmt(me.money)} bor.</p><form id="gf"><input id="ga" type="number" min="1000" step="1000" placeholder="Summa" required><button class="btn y">Yuborish</button></form>`;$('ga').focus();
- $('gf').onsubmit=e=>{e.preventDefault();const amt=Math.floor(+$('ga').value);if(!(amt>0)||amt>me.money)return toast("Summa noto'g'ri",'r');me.money-=amt;
+function giftForm(to){$('mb').innerHTML=`<p>${esc(nm(to))} ga pul yuborish. Sizda ${fmt(me.money)} bor.</p><form id="gf"><input id="ga" type="number" min="1" step="1" placeholder="Summa ($)" required><button class="btn y">Yuborish</button></form>`;$('ga').focus();
+ $('gf').onsubmit=e=>{e.preventDefault();const amt=Math.floor(+$('ga').value*1000);if(!(amt>0)||amt>me.money)return toast("Summa noto'g'ri",'r');me.money-=amt;
   db.collection('gifts').add({to,from:myId,amt,ts:Date.now()}).then(()=>{toast(`${fmt(amt)} yuborildi`,'g');savePlayer(true)}).catch(()=>{me.money+=amt;toast("Yuborib bo'lmadi",'r')});openPanel('top')}}
 const URL=location.origin;let DIC=null,TTS=null,micOn=false,micSend=0,ttsOn=localStorage.getItem('ys-tts')==='1';
 function renderCbox(){const f=document.activeElement===$('cin'),now=Date.now(),L=chatLog.filter(m=>f||now-(m.at||0)<25000).slice(f?-12:-5);
